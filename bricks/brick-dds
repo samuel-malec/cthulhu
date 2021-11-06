@@ -2,6 +2,7 @@
 #include <deque>
 #include <cmath>
 #include <random>
+#include <brick-string>
 
 /* Data-dependent splitter. */
 
@@ -103,10 +104,12 @@ namespace brq
             buf = std::move( fetch() );
         }
 
+        ddstream( std::string s ) : buf( std::move( s ) ) {}
+
         void fetch_if_needed()
         {
             if ( buf_idx == buf.size() && !buf.empty() )
-                buf = fetch(), buf_idx = 0;
+                buf = fetch ? fetch() : "", buf_idx = 0;
         }
 
         char fetch_char()
