@@ -160,8 +160,9 @@ namespace brq
     {
         std::unordered_map< uint64_t, int > h_seen;
         std::deque< uint64_t > h_win;
-        std::deque< int64_t > subsplits;
-        std::string chunk, subchunk;
+        std::string chunk;
+        std::unique_ptr< ddsplit > recurse;
+        int recurse_depth = 0;
 
         ddsplit( int mean, std::string buf ) : ddstream( buf ), ddhash( mean ) {}
         ddsplit( int mean, fetch_t fetch ) : ddstream( fetch ), ddhash( mean ) {}
@@ -170,24 +171,13 @@ namespace brq
 
         std::string &chunk_get()
         {
-            if ( chunk.size() < mean_size * 3 )
-                return chunk;
-
-            auto start_idx = idx - chunk.size();
-
-            while ( !subsplits.empty() && subsplits.front() < start_idx + mean_size / 5 )
-                subsplits.pop_front();
-
-            if ( !subsplits.empty() )
+            if ( recurse )
+                return recurse->chunk_get();
+            else
             {
-                auto end = subsplits.front() - start_idx;
-                subchunk = chunk.substr( 0, end );
-                chunk.erase( 0, end );
-                subsplits.pop_front();
-                return subchunk;
+                TRACE( "yielding at", idx, "size", chunk.size(), "max", max_size );
+                return chunk;
             }
-
-            return chunk;
         }
 
         bool in_window( int where ) const
@@ -196,29 +186,33 @@ namespace brq
                    where <= idx - win_min;
         }
 
+        bool empty()
+        {
+            if ( recurse && !recurse->empty() )
+                return false;
+            return ddstream::empty();
+        }
+
         bool chunk_extend()
         {
             if ( empty() )
-                return false; /* no more data */
+                return maybe_recurse(), false; /* no more data */
 
             bool end = false;
             char ch = fetch_char();
             chunk += ch;
-            hash = ( uint64_t( hash ) * base() + ch ) % modulus();
+            update( ch );
 
             h_win.push_back( hash );
 
             if ( auto it = h_seen.find( hash ); it != h_seen.end() )
             {
-                end = in_window( it->second ) && chunk.size() > mean_size / 5;
+                end = in_window( it->second ) && chunk.size() > min_size;
+                ASSERT_LEQ( idx - win_max, it->second );
                 it->second = idx;
             }
             else
                 h_seen.emplace( hash, idx );
-
-            if ( auto it = h_seen.find( hash + 1 ); it != h_seen.end() )
-                if ( in_window( it->second ) )
-                    subsplits.push_back( idx );
 
             if ( h_win.size() > win_max )
             {
@@ -231,13 +225,42 @@ namespace brq
                 h_win.pop_front();
             }
 
+            ASSERT( h_win.size() <= win_max );
+
+            if ( end )
+                maybe_recurse();
+
             return !end;
+        }
+
+        void maybe_recurse()
+        {
+            if ( chunk.size() >= max_size && recurse_depth < 3 )
+            {
+                TRACE( "recurse at", idx, "size", chunk.size(), "max", max_size );
+
+                param_t p_rec{ modulus(),
+                               ( base() * base() ) % modulus(),
+                               ( base_inv() * base_inv() ) % modulus() };
+
+                recurse.reset( new ddsplit( mean_size, p_rec, std::move( chunk ) ) );
+                recurse->recurse_depth = recurse_depth + 1;
+                recurse->chunk_next();
+                chunk.clear();
+            }
         }
 
         void chunk_next()
         {
             chunk.clear();
-            while ( chunk_extend() );
+
+            if ( recurse && recurse->empty() )
+                recurse.reset();
+
+            if ( recurse )
+                recurse->chunk_next();
+            else
+                while ( chunk_extend() );
         }
 
         struct iterator
