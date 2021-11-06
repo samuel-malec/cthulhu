@@ -126,11 +126,11 @@ namespace brq
         }
     };
 
-    struct ddsplit : ddstream
+    struct ddhash
     {
-        const int mean_size, max_size;
-        const int needbits;
-        const std::tuple< uint64_t, uint64_t, uint64_t > param;
+        const int min_size, mean_size, max_size;
+        using param_t = std::tuple< uint64_t, uint64_t, uint64_t >;
+        const param_t param;
 
         uint64_t modulus()  const { return std::get< 0 >( param ); }
         uint64_t base()     const { return std::get< 1 >( param ); }
@@ -138,18 +138,35 @@ namespace brq
 
         const int win_min = 4, win_max;
         uint64_t hash = 0;
+        uint64_t power;
 
+        ddhash( int mean, param_t p )
+            : min_size( mean / 5 ), mean_size( mean ), max_size( 3 * mean ),
+              param( p ), win_max( std::max( 2 * win_min, mean / 2 ) ), power( base() )
+        {}
+
+        ddhash( int mean, int needbits ) : ddhash( mean, lcg_param[ needbits ] ) {}
+        ddhash( int mean ) : ddhash( mean, std::round( 2 * std::log2( mean ) ) ) {}
+
+        void update( unsigned char ch )
+        {
+            hash += ch * power;
+            hash %= modulus(); // ( uint64_t( hash ) * base() + ch ) % modulus();
+            power = ( power * base() ) % modulus();
+        }
+    };
+
+    struct ddsplit : ddstream, ddhash
+    {
         std::unordered_map< uint64_t, int > h_seen;
         std::deque< uint64_t > h_win;
         std::deque< int64_t > subsplits;
         std::string chunk, subchunk;
 
-        ddsplit( int mean, int max, fetch_t fetch )
-            : ddstream( fetch ), mean_size( mean ), max_size( max ),
-              needbits( std::round( 2 * std::log2( mean ) ) ),
-              param( lcg_param[ needbits ] ),
-              win_max( std::max( 2 * win_min, mean ) )
-        {}
+        ddsplit( int mean, std::string buf ) : ddstream( buf ), ddhash( mean ) {}
+        ddsplit( int mean, fetch_t fetch ) : ddstream( fetch ), ddhash( mean ) {}
+        ddsplit( int mean, param_t p, fetch_t fetch ) : ddstream( fetch ), ddhash( mean, p ) {}
+        ddsplit( int mean, param_t p, std::string buf ) : ddstream( buf ), ddhash( mean, p ) {}
 
         std::string &chunk_get()
         {
