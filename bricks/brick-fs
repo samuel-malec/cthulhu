@@ -534,12 +534,22 @@ namespace brq
     }
 
 #ifndef _WIN32
-    inline std::unique_ptr< struct stat > lstat( std::string_view pathname )
+    inline struct ::stat lstat( std::string_view pathname )
+    {
+        struct ::stat res;
+        if ( ::lstat( c_str( pathname ), &res ) == -1 )
+            brq::raise< system_error >() << "getting file information for " << pathname;
+        return res;
+    }
+
+    inline std::unique_ptr< struct ::stat > lstat_if_exists( std::string_view pathname )
     {
         std::unique_ptr< struct stat > res( new struct stat );
-        if ( ::lstat( c_str( pathname ), res.get() ) == -1 ) {
+
+        if ( ::lstat( c_str( pathname ), res.get() ) == -1 )
+        {
             if ( errno == ENOENT )
-                return std::unique_ptr< struct stat >();
+                return {};
             else
                 brq::raise< system_error >() << "getting file information for " << pathname;
         }
@@ -869,7 +879,7 @@ namespace brq
                     continue;
 
                 auto path = normalize_path( join_path( root, name ) );
-                auto st = follow ? stat( path ) : lstat( path );
+                auto st = follow ? stat( path ) : lstat_if_exists( path );
 #ifdef _WIN32
                 if ( st && ( st->st_mode & _S_IFDIR ) )
 #else
