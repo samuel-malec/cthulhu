@@ -296,6 +296,9 @@ namespace brq::sql
     };
 
     struct decimal {};
+    struct tsvector {};
+    struct tsquery {};
+
     struct inet
     {
         uint8_t family = AF_INET, bits = 32, is_cidr = 0, addr_len = 4;
@@ -337,6 +340,8 @@ namespace brq::sql
     template<> struct type_map< interval >       { static auto name() { return "interval"; }; };
     template<> struct type_map< decimal >        { static auto name() { return "decimal"; }; };
     template<> struct type_map< inet >           { static auto name() { return "inet"; }; };
+    template<> struct type_map< tsvector >       { static auto name() { return "tsvector"; }; };
+    template<> struct type_map< tsquery >        { static auto name() { return "tsquery"; }; };
 
     template< typename T > struct type_map< std::optional< T > > : type_map< T > {};
 

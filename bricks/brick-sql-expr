@@ -229,6 +229,16 @@ namespace brq::sql
         }
     };
 
+    template< typename col > struct to_tsquery : function< tsquery, col >
+    {
+        explicit to_tsquery( const col &c = col() ) : function< tsquery, col >( c ) {}
+    };
+
+    template< typename col > struct to_tsvector : function< tsvector, col >
+    {
+        explicit to_tsvector( const col &c = col() ) : function< tsvector, col >( c ) {}
+    };
+
     template< typename col > struct convert_from : function< std::u32string, col >
     {
         explicit convert_from( const col &c = col() ) : function< std::u32string, col >( c ) {}
@@ -437,6 +447,7 @@ BRICK_SQL_OP_( like, "like" )
 BRICK_SQL_OP_( re, "~" )
 BRICK_SQL_OP_( re_i, "~*" )
 BRICK_SQL_OP_( similar, "similar to" )
+BRICK_SQL_OP_( ts_match, "@@" )
 BRICK_SQL_OP_( operator &&, "and" )
 BRICK_SQL_OP_( operator ||, "or" )
 BRICK_SQL_OP_( operator ^, "#" )
