@@ -298,6 +298,7 @@ namespace brq::sql
     struct decimal {};
     struct tsvector {};
     struct tsquery {};
+    struct regconfig {};
 
     struct inet
     {
@@ -342,6 +343,7 @@ namespace brq::sql
     template<> struct type_map< inet >           { static auto name() { return "inet"; }; };
     template<> struct type_map< tsvector >       { static auto name() { return "tsvector"; }; };
     template<> struct type_map< tsquery >        { static auto name() { return "tsquery"; }; };
+    template<> struct type_map< regconfig >      { static auto name() { return "regconfig"; }; };
 
     template< typename T > struct type_map< std::optional< T > > : type_map< T > {};
 

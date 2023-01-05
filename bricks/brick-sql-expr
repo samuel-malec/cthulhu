@@ -229,14 +229,20 @@ namespace brq::sql
         }
     };
 
-    template< typename col > struct to_tsquery : function< tsquery, col >
+    template< typename lang, typename query >
+    struct plainto_tsquery : function< tsquery, lang, query >
     {
-        explicit to_tsquery( const col &c = col() ) : function< tsquery, col >( c ) {}
+        explicit plainto_tsquery( const lang &l = lang(), const query &q = query() )
+            : function< tsquery, lang, query >( l, q )
+        {}
     };
 
-    template< typename col > struct to_tsvector : function< tsvector, col >
+    template< typename lang, typename text >
+    struct to_tsvector : function< tsvector, lang, text >
     {
-        explicit to_tsvector( const col &c = col() ) : function< tsvector, col >( c ) {}
+        explicit to_tsvector( const lang &l = lang(), const text &t = text() )
+            : function< tsvector, lang, text >( l, t )
+        {}
     };
 
     template< typename col > struct convert_from : function< std::u32string, col >
