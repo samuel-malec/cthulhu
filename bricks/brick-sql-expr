@@ -238,9 +238,9 @@ namespace brq::sql
     };
 
     template< typename lang, typename text >
-    struct to_tsvector : function< tsvector, lang, text >
+    struct to_tsvector_trunc : function< tsvector, lang, text >
     {
-        explicit to_tsvector( const lang &l = lang(), const text &t = text() )
+        explicit to_tsvector_trunc( const lang &l = lang(), const text &t = text() )
             : function< tsvector, lang, text >( l, t )
         {}
     };
