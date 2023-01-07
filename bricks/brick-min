@@ -221,10 +221,7 @@ namespace brq
 
                 uint32_t wc = us.front();
 
-                if ( ( wc & 0xFFFFF800 ) == 0x00D800 || wc > 0x10FFFF )
-                    continue; /* skip the character */
-
-                if ( wc < 0x000080 )
+                if ( wc < 0x000080 || ( wc & 0xFFFFF800 ) == 0x00D800 )
                 {
                     _d.buffer[ _d.offset++ ] = to_uint8_t( wc ); 
                 }
@@ -239,13 +236,15 @@ namespace brq
                     _d.buffer[ _d.offset++ ] = to_uint8_t( 0x80 | ( ( wc & 0x0FC0 ) >> 6 ) );
                     _d.buffer[ _d.offset++ ] = to_uint8_t( 0x80 |   ( wc & 0x003F ) );
                 }
-                else // if (wc < 0x110000)
+                else if ( wc < 0x110000 )
                 {
                     _d.buffer[ _d.offset++ ] = to_uint8_t( 0xF0 |   ( wc >> 18 ) );
                     _d.buffer[ _d.offset++ ] = to_uint8_t( 0x80 | ( ( wc & 0x03F000 ) >> 12 ) );
                     _d.buffer[ _d.offset++ ] = to_uint8_t( 0x80 | ( ( wc & 0x000FC0 ) >> 6 ) );
                     _d.buffer[ _d.offset++ ] = to_uint8_t( 0x80 |   ( wc & 0x00003F ) );
                 }
+                else
+                    abort(); /* TODO */
 
                 us.remove_prefix( 1 );
             }
