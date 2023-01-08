@@ -296,9 +296,13 @@ namespace brq::sql
     };
 
     struct decimal {};
-    struct tsvector {};
     struct tsquery {};
     struct regconfig {};
+
+    struct tsvector
+    {
+        friend auto &operator<<( brq::string_builder &s, tsvector ) { return s; }
+    };
 
     struct inet
     {
