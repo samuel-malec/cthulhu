@@ -514,6 +514,13 @@ BRICK_SQL_OP( | )
         return { "case", c, "when true then", t, "else", e, "end" };
     }
 
+    template< typename E, typename F >
+    auto filter( E e, F f )
+    {
+        set_nested( e, primary );
+        return op_t< E, w_op, F, w_op >{ e, "filter (where", f, ")" }.template as< typename E::type >();
+    }
+
     struct all_of : opaque_vec
     {
         using type = bool;
