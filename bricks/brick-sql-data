@@ -652,7 +652,7 @@ namespace brq::sql
     }
 
     enum class lifetime { persistent, session, transaction, view };
-    enum class trigger_when { before_insert, after_insert, before_update, after_update };
+    enum class trigger_when { before_insert, after_insert, before_update, after_update, before_delete };
 
     template< typename tab_t, typename txn_t >
     auto create_trigger( txn_t &txn, tab_t tab, std::string name, trigger_when when,
@@ -665,6 +665,7 @@ namespace brq::sql
         switch ( when )
         {
             case trigger_when::before_insert: when_str = "before insert"; break;
+            case trigger_when::before_delete: when_str = "before delete"; break;
             case trigger_when::before_update: when_str = "before update"; break;
             case trigger_when::after_insert:  when_str = "after insert";  break;
             case trigger_when::after_update:  when_str = "after update";  break;
