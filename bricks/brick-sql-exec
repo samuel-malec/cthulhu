@@ -218,11 +218,10 @@ namespace brq::sql
         iterator operator++( int ) { auto r = *this; ++ (*this); return r; }
 
         template< typename T >
-        void fetch_raw( T &t )
+        void fetch_one( const char *&data, int64_t size, T &out )
         {
-            ASSERT( !PQgetisnull( _result, _row, _col ), "row =", _row, "col =", _col );
-            ASSERT_EQ( PQgetlength( _result, _row, _col ), sizeof( T ) );
-            std::memcpy( &t, PQgetvalue( _result, _row, _col ), sizeof( T ) );
+            convert( data, size, out );
+            data += size;
         }
 
         void fetch_one( inet &in ) { fetch_raw( in ); }
@@ -233,38 +232,55 @@ namespace brq::sql
         void fetch_one( timestamp &t ) { fetch_raw( t.fract ); t.fract = be64toh( t.fract ); }
         template< typename T, int s > void fetch_one( fixnum< s, T > &n ) { fetch_one( n.value ); }
 
-        template< typename... Ts > void fetch_one( enum_type< Ts... > &n )
-        {
-            std::string val;
-            fetch_one( val );
-            n.from_string( val );
-        }
-
         template< typename T, size_t s > void fetch_one( std::array< T, s > &n )
         {
-            ASSERT_EQ( PQgetlength( _result, _row, _col ), n.size() * sizeof( T ) );
-            std::memcpy( n.begin(), PQgetvalue( _result, _row, _col ), n.size() * sizeof( T ) );
+            fetch_one( data, sizeof( T ), out );
         }
 
-        void fetch_one( interval &i )
+        void convert( const char *data, int64_t size, inet &in ) { std::memcpy( &in, data, size ); }
+        void convert( const char *data, int64_t size, timestamp &t ) { fetch_one( data, t.fract ); }
+        template< typename T, int s >
+        void convert( const char *data, int64_t size, fixnum< s, T > &n ) { fetch_one( data, n.value ); }
+
+        template< typename T, size_t s >
+        void convert( const char *data, int64_t size, std::array< T, s > &n )
         {
-            fetch_raw( i );
-            i.seconds = be64toh( i.seconds );
-            i.days    = be32toh( i.days );
-            i.months  = be32toh( i.months );
+            const char *start = data;
+            for ( int i = 0; i < size; ++ i )
+                fetch_one( data, n[ i ] );
+            ASSERT_EQ( start + size, data );
         }
 
-        void fetch_one( std::u32string &us )
+        template< typename T >
+        std::enable_if_t< std::is_integral_v< T > > convert( const char *data, int64_t s, T &out )
         {
-            const char *data = PQgetvalue( _result, _row, _col );
-            std::string_view s( data, PQgetlength( _result, _row, _col ) );
-            from_string( s, us );
+            ASSERT_EQ( sizeof( T ), s );
+            std::memcpy( &out, data, sizeof( T ) );
+
+            if constexpr ( sizeof( T ) == 2 )
+                out = be16toh( out );
+            if constexpr ( sizeof( T ) == 4 )
+                out = be32toh( out );
+            if constexpr ( sizeof( T ) == 8 )
+                out = be64toh( out );
         }
 
-        void fetch_one( std::string &s )
+        void convert( const char *data, int64_t len, interval &i )
         {
-            const char *data = PQgetvalue( _result, _row, _col );
-            s = std::string( data, data + PQgetlength( _result, _row, _col ) );
+            fetch_one( data, i.seconds );
+            fetch_one( data, i.days );
+            fetch_one( data, i.months );
+        }
+
+        void convert( const char *data, int64_t len, std::u32string &us )
+        {
+            std::wstring_convert< std::codecvt_utf8< char32_t >, char32_t > conv;
+            us = conv.from_bytes( data, data + PQgetlength( _result, _row, _col ) );
+        }
+
+        void convert( const char *data, int64_t len, std::string &s )
+        {
+            s = std::string( data, data + len );
         }
 
         template< typename T > void fetch_one( std::optional< T > &opt )
@@ -273,6 +289,12 @@ namespace brq::sql
                 opt = std::nullopt;
             else
                 opt = T(), fetch_one( *opt );
+        }
+
+        template< typename T > void fetch_one( T &out )
+        {
+            ASSERT( !PQgetisnull( _result, _row, _col ), "row =", _row, "col =", _col );
+            convert( PQgetvalue( _result, _row, _col ), PQgetlength( _result, _row, _col ), out );
         }
 
         row< columns_t > operator*()
@@ -311,7 +333,8 @@ namespace brq::sql
         void bind_one( std::string_view s ) { bind_mem( s.data(), s.size() ); }
         void bind_one( std::u32string_view us )
         {
-            auto str = to_utf8( us );
+            std::wstring_convert< std::codecvt_utf8< char32_t >, char32_t > conv;
+            auto str = conv.to_bytes( &*us.begin(), &*us.end() );
             bind_mem( str.data(), str.size() );
         }
 
