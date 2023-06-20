@@ -351,6 +351,15 @@ namespace brq::sql
 
     template< typename T > struct type_map< std::optional< T > > : type_map< T > {};
 
+    template< typename T > struct type_map< std::vector< T > >
+    {
+        static auto name()
+        {
+            static std::string n = std::string( type_map< T >::name() ) + "[]";
+            return n.c_str();
+        }
+    };
+
     template< typename T, int v > struct type_map< fixnum< v, T > >
     {
         static auto name() { return type_map< T >::name(); }
@@ -385,6 +394,7 @@ namespace brq::sql
     template< typename T, typename > struct is_enum                           : std::false_type {};
 
     template< typename T, size_t s > struct is_array< std::array< T, s > >    : std::true_type {};
+    template< typename T >           struct is_array< std::vector< T > >      : std::true_type {};
     template< typename T >           struct is_set< std::set< T > >           : std::true_type {};
     template< typename T >           struct is_optional< std::optional< T > > : std::true_type {};
     template<>                       struct is_optional< std::nullopt_t >     : std::true_type {};

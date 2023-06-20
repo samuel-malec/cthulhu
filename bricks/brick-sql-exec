@@ -252,6 +252,46 @@ namespace brq::sql
         }
 
         template< typename T >
+        void convert( const char *data, int64_t size, std::vector< T > &out )
+        {
+            int ndim;
+            int32_t offset;
+            Oid oid;
+
+            fetch_one( data, ndim );
+            fetch_one( data, offset );
+            fetch_one( data, oid );
+
+            std::vector< int > lengths( ndim ), lower_bounds( ndim );
+
+            for ( auto &len : lengths )
+                fetch_one( data, len );
+
+            for ( auto &lb : lower_bounds )
+                fetch_one( data, lb );
+
+            if ( ndim != 1 || offset != 0 )
+                NOT_IMPLEMENTED();
+
+            out.resize( lengths[ 0 ] );
+            int i = 0;
+            int item_size;
+
+            for ( int i = 0; i < out.size(); ++i )
+            {
+                fetch_one( data, item_size );
+
+                if constexpr ( std::is_same_v< T, bool > )
+                {
+                    bool tmp;
+                    fetch_one( data, item_size, tmp ), out[ i ] = tmp;
+                }
+                else
+                    fetch_one( data, item_size, out[ i ] );
+            }
+        }
+
+        template< typename T >
         std::enable_if_t< std::is_integral_v< T > > convert( const char *data, int64_t s, T &out )
         {
             ASSERT_EQ( sizeof( T ), s );
