@@ -783,7 +783,11 @@ namespace brq::sql
         {
             create_table( txn, v, lifetime::view );
             v.triggers( txn );
-            txn.exec( v.insert( true ) );
+
+            if constexpr ( requires { v.construct( txn ); } )
+                v.construct( txn );
+            else
+                txn.exec( v.insert( true ) );
         }
         else
         {
