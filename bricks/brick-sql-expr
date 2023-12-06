@@ -117,6 +117,18 @@ namespace brq::sql
         }
     };
 
+    template< typename from >
+    struct renamed : from
+    {
+        template< typename self_t >
+        static std::string_view declare( const self_t & )
+        {
+            static std::string name( format( "\"", from::get_name( from() ), "\" as \"",
+                                             self_t::get_name( self_t() ), "\"" ).data() );
+            return name;
+        }
+    };
+
     template< typename... cols >
     struct tuple
     {
