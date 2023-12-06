@@ -35,12 +35,14 @@ namespace brq::sql
         }
         else if constexpr ( is_value< V > )
         {
-            if ( id >= 0 )
-                s << "$" << id++ << "::" << sql_type< V >();
-            else if constexpr ( std::is_same_v< V, std::nullopt_t > )
+            if constexpr ( std::is_same_v< V, std::nullopt_t > )
                 s << "null";
+            else if ( id >= 0 )
+                s << "$" << id++;
             else
-                s << "'" << v << "'::" << sql_type< V >();
+                s << "'" << v << "'";
+
+            s << "::" << sql_type< V >();
         }
         else if constexpr ( std::is_same_v< V, std::nullopt_t > )
             s << "null";
@@ -90,6 +92,7 @@ namespace brq::sql
         if constexpr ( is_set< V >::value )
             for ( const auto &e : v )
                 bind( s, e );
+        else if constexpr ( std::is_same_v< V, std::nullopt_t > ) /* nothing */ ;
         else if constexpr ( is_value< V > ) s.bind( v ) ;
         else if constexpr ( is_optional< V >::value )
         {
