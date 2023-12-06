@@ -574,6 +574,7 @@ namespace brq::sql
     struct viewname : column< std::string > {};
     struct matviewname : column< std::string > {};
     struct tablename : column< std::string > {};
+    struct schemaname : column< std::string > {};
 
     template< typename txn_t, typename view >
     std::enable_if_t< view::is_view > drop( txn_t &t, view v, bool cascade = false )
