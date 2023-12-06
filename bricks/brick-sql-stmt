@@ -429,11 +429,22 @@ namespace brq::sql
         using extend< select >::extend;
         auto exec() { return this->_exec( this ); }
 
+        std::optional< std::string > name;
+
+        select_tab( select q, std::string_view n ) : select_tab( q )
+        {
+            name = n;
+        }
+
         template< typename stream >
         void print( stream &s, int &id ) const
         {
             this->_query.print( s, id );
-            s << " from \"" << get_name( tab() ) << "\"";
+
+            if ( !name )
+                s << " from " << tab::declare( tab() );
+            else
+                s << " from " << *name;
         }
 
         template< typename table, typename... joins > [[nodiscard]]
@@ -582,6 +593,9 @@ namespace brq::sql
 
         template< typename table, typename... joins > [[nodiscard]]
         auto from() { return sql_join< joins... >( select_tab< select, table >( *this ) ); }
+
+        template< typename table > [[nodiscard]]
+        auto from( std::string_view name ) { return select_tab< select, table >( *this, name ); }
 
         template< typename we_t > [[nodiscard]]
         where_clause< select, we_t > where( const we_t &we ) { return { *this, we }; }
