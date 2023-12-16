@@ -47,6 +47,7 @@ namespace brq
         template< typename... Fs > auto match( Fs... ) const { return std::nullopt; }
         template< typename L >     auto cat( const L &l ) const { return l; }
         template< typename T >     static constexpr bool has = false;
+        template< typename T >     static bool is() { return false; }
 
         template< template< typename > class P >
         constexpr nil filter() const { return {}; }
@@ -326,6 +327,15 @@ namespace brq
             }
             else
                 return cdr.template get< arg_t >();
+        }
+
+        template< typename what >
+        bool is() const
+        {
+            if ( _is_car )
+                return std::is_same_v< car_t, what >;
+            else
+                return cdr.template is< what >();
         }
 
         auto match() const { return std::nullopt; }
