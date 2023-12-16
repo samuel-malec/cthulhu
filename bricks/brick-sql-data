@@ -268,6 +268,28 @@ namespace brq::sql
         enum_type( const X &x ) : _value( x ) {}
         enum_type() : _value( typename values::car_t() ) {}
 
+        template< typename cons_t = values >
+        void from_string( std::string_view s )
+        {
+            if constexpr ( std::is_same_v< cons_t, brq::nil > )
+                UNREACHABLE();
+            else
+            {
+                typename cons_t::car_t c;
+
+                if ( s == c.get_name( c ) )
+                    *this = c;
+                else
+                    from_string< typename cons_t::cdr_t >( s );
+            }
+        }
+
+        template< typename what >
+        bool is() const
+        {
+            return _value.template is< what >();
+        }
+
         friend string_builder &operator<<( string_builder &s, const enum_type &v )
         {
             return s << *v._value.match( []( const auto &d ) { return d.get_name( d ); } );
