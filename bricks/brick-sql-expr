@@ -213,14 +213,24 @@ namespace brq::sql
     template< typename... cols >
     using endomorphism = function< typename cons_list_t< cols... >::car_t::type, cols... >;
 
-    template< typename col > struct count : function< int32_t, col >
+    template< typename col, bool distinct = false > struct count : function< int32_t, col >
     {
         explicit count( const col &c = col() ) : function< int32_t, col >( c ) {}
+
+        template< typename stream > void print( stream &s, int &id ) const
+        {
+            s << "( ";
+            if constexpr ( distinct )
+                s << "distinct ";
+            sql::print( s, this->_args, id );
+            s << " )::" << sql_type< int32_t >();
+        }
     };
 
     template< typename col > struct convert_from : function< std::u32string, col >
     {
         explicit convert_from( const col &c = col() ) : function< std::u32string, col >( c ) {}
+
         template< typename stream > void print( stream &s, int &id ) const
         {
             s << "( ";
