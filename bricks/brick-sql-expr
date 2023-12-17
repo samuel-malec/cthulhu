@@ -223,7 +223,9 @@ namespace brq::sql
             if constexpr ( distinct )
                 s << "distinct ";
             sql::print( s, this->_args, id );
-            s << " )::" << sql_type< int32_t >();
+            s << " )";
+            if ( this->_print_type )
+                s << "::" << sql_type< int32_t >();
         }
     };
 
