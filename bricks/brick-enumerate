@@ -371,7 +371,7 @@ namespace brq::enumerate
     {
         static auto get( nat index )
         {
-            return index % 2 == 0 ? T( index / 2 ) : -T( index / 2 );
+            return index % 2 == 0 ? T( index / 2 + 1 ) : -T( index / 2 );
         }
     };
 
