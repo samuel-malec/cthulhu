@@ -357,6 +357,34 @@ namespace brq::enumerate
         return permutation_param( n, index );
     }
 
+    template< typename base_t >
+    struct int1_t
+    {
+        base_t val;
+
+        int1_t( base_t v ) : val( v ) {}
+        int1_t( nat n )    : val( n ) {}
+
+        operator base_t() { return val; }
+
+        auto operator<=>( const int1_t &o ) const { return val <=> o.val; }
+        auto operator== ( const int1_t &o ) const { return val == o.val; }
+
+        friend auto &operator<<( string_builder &b, int1_t v )
+        {
+            return b << v.val;
+        }
+    };
+
+    struct nat1 : nat
+    {
+        using nat::nat;
+        nat1( const nat &n ) : nat( n ) {}
+    };
+
+    using uint1  = int1_t< unsigned >;
+    using uchar1 = int1_t< unsigned char >;
+
     template< typename T, typename = void >
     struct mk;
 
@@ -380,6 +408,10 @@ namespace brq::enumerate
     {
         static T get( nat index ) { return index; }
     };
+
+    template<> struct mk< nat1,   void > { static nat1   get( nat idx ) { return idx + 1; } };
+    template<> struct mk< uint1,  void > { static uint1  get( nat idx ) { return idx + 1; } };
+    template<> struct mk< uchar1, void > { static uchar1 get( nat idx ) { return idx + 1; } };
 
     template< typename... args_t >
     struct mk< std::tuple< args_t... > >
