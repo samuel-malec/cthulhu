@@ -240,10 +240,10 @@ namespace brq
             {
                 using namespace std::literals;
 
-                std::tuple prefix{ "assert "sv, std::string_view( std::get< 0 >( names ) ),
-                                   sizeof...( names_t ) > 1 ? ": "sv : ""sv };
+                std::tuple prefix{ "assert"sv, std::string_view( std::get< 0 >( names ) ),
+                                   sizeof...( names_t ) > 1 ? ";"sv : ""sv };
 
-                trace_fn< trace_fmt::packed, trace_level::debug >
+                trace_fn< trace_fmt::spaced, trace_level::debug >
                 (
                     l, std::tuple_cat( prefix, tuple_drop( names ) ),
                        std::tuple_cat( prefix, tuple_drop( vals ) )
@@ -297,10 +297,10 @@ namespace brq
             {
                 using namespace std::literals;
 
-                std::tuple prefix{ "assert "sv, a_str, " "sv, op_str, " "sv, b_str,
-                                   sizeof...( names_t ) > 2 ? ": "sv : ""sv };
+                std::tuple prefix{ "assert"sv, a_str, op_str, b_str,
+                                   sizeof...( names_t ) > 2 ? ";"sv : ""sv };
 
-                trace_fn< trace_fmt::packed, trace_level::debug >
+                trace_fn< trace_fmt::spaced, trace_level::debug >
                 (
                     l, std::tuple_cat( prefix, tuple_drop< 2 >( names ) ),
                        std::tuple_cat( prefix, tuple_drop< 2 >( vals ) )
