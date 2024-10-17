@@ -261,6 +261,7 @@ namespace brq::sql
     BRICK_SQL_ENDO( least );
     BRICK_SQL_ENDO( distinct );
     BRICK_SQL_ENDO( every );
+    BRICK_SQL_ENDO( lower );
 
 #undef BRICK_SQL_ENDO
 
