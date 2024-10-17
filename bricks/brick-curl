@@ -166,7 +166,7 @@ namespace brq
         {
             char *url;
             curl_url_get( _url, CURLUPART_URL, &url, 0 );
-            DEBUG( "request", _request );
+            DEBUG( "request", brq::unquoted( _request ) );
 
             curl_easy_setopt( _curl, CURLOPT_CURLU, _url );
             _response_code = 0;
