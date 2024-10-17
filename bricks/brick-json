@@ -46,8 +46,8 @@ namespace brq
                 if      ( v >= '0' && v <= '9' ) v = v - '0';
                 else if ( v >= 'a' && v <= 'f' ) v = v - 'a' + 10;
                 else if ( v >= 'A' && v <= 'F' ) v = v - 'A' + 10;
-                else raise< json_error >() << "invalid character '" << rawchr32( v )
-                                           << "' in a \\u-sequence";
+                else raise< json_error >() << "invalid character " << brq::printable( v )
+                                           << " in a \\u-sequence";
 
                 return v << shift;
             };
@@ -68,11 +68,11 @@ namespace brq
                     ch |= unhex( 8 );
                     ch |= unhex( 4 );
                     ch |= unhex( 0 );
-                    b << rawchr32( ch );
+                    b << ch;
                     break;
                 }
 
-                default: b << rawchr( c );
+                default: b << c;
             }
         }
 
@@ -95,7 +95,7 @@ namespace brq
                 if ( c == '\\' )
                     decode_escape( b, fetch );
                 else
-                    b << rawchr( c );
+                    b << c;
 
             return std::string( b.data() );
         }
