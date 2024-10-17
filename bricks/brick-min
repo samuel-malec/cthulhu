@@ -261,6 +261,13 @@ namespace brq
             return *this;
         }
 
+        template< typename char_t >
+        std::enable_if_t< std::is_same_v< char_t, char32_t >, string_builder >
+        &operator<<( const char_t &c ) noexcept
+        {
+            return *this << std::u32string_view( &c, 1 );
+        }
+
         template< typename bool_t >
         std::enable_if_t< std::is_same_v< std::remove_cv_t< bool_t >, bool >, string_builder >
         &operator<<( bool_t b ) noexcept
@@ -362,7 +369,8 @@ namespace brq
         auto operator<<( const val_t &val ) noexcept
             -> std::enable_if_t< std::is_arithmetic_v< val_t > &&
                                  !std::is_same_v< val_t, bool > &&
-                                 !std::is_same_v< val_t, char >,
+                                 !std::is_same_v< val_t, char > &&
+                                 !std::is_same_v< val_t, char32_t >,
                                  string_builder & >
         {
             print_to_chars( val, primary );
