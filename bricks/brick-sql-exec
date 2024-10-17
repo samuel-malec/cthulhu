@@ -444,7 +444,7 @@ namespace brq::sql
         {
             _d.conn = &c;
             _d.query << t;
-            _d.debug << "where";
+            _d.debug << "with";
         }
 
         stmt_base() = default;
@@ -462,7 +462,8 @@ namespace brq::sql
         {
             std::vector< int > formats( _d.params.size(), 1 );
 
-            DEBUG( _d.query.data(), _d.params.size() ? _d.debug.data() : "" );
+            DEBUG( brq::unquoted( _d.query.data() ),
+                   brq::unquoted( _d.params.size() ? _d.debug.data() : "" ) );
             _d.conn->_notices.clear();
             _d.result = PQexecParams( _d.conn->handle(), brq::c_str( _d.query.data() ),
                                       _d.params.size(), nullptr, _d.params.data(),
