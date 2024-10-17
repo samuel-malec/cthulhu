@@ -335,6 +335,29 @@ namespace brq::sql
     template< typename T >
     struct type_of< T, to_void< typename T::type > > { using type = typename T::type; };
 
+    template< typename type_ >
+    struct literal : column_flags
+    {
+        using type = type_;
+
+        static constexpr bool is_expr = true;
+
+        type _val;
+        literal( type v ) : _val( v ) {}
+
+        template< typename stream >
+        stream &print( stream &s, int &id ) const
+        {
+            return s << "$" << id++ << "::" << sql_type< type >();
+        }
+
+        template< typename stmt >
+        void bind( stmt &s ) const
+        {
+            sql::bind( s, _val );
+        }
+    };
+
     template< typename... args >
     struct where_expr : column_flags
     {
