@@ -543,6 +543,13 @@ namespace brq::sql
             this->_query.print( s, id );
         }
 
+        template< typename stmt >
+        void bind( stmt &s ) const
+        {
+            _cols.each( [&]( const auto &c ) { sql::bind( s, c ); } );
+            this->_query.bind( s );
+        }
+
         template< typename table, typename... joins > [[nodiscard]]
         auto from() { return sql_join< joins... >( select_tab< select_distinct, table >( *this ) ); }
 
