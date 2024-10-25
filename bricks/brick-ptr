@@ -73,7 +73,10 @@ namespace brq
 
     using opaque_ptr = unique_ptr< vbase >;
 
-    template< typename T, bool atomic = false, typename static_allocator = std_new< T > >
+    template< typename T, bool atomic = false,
+              typename static_allocator = std_new< T >,
+              auto ref_get = unit,
+              auto ref_put = unit >
     struct refcount_ptr
     {
         template< bool as_atomic >
@@ -81,18 +84,19 @@ namespace brq
 
         using rawptr_t = typename static_allocator::pointer;
 
-        template< typename target_t, bool as_atomic = atomic >
+        template< typename target_t, bool as_atomic = atomic, auto rg = ref_get, auto rp = ref_put >
         using rebind_t = refcount_ptr< target_t, as_atomic,
-                                       typename static_allocator::template rebind< target_t > >;
+                                       typename static_allocator::template rebind< target_t >,
+                                       rg, rp >;
 
         refcount_ptr() noexcept : _ptr( rawptr_t() ) {}
         refcount_ptr( const refcount_ptr &o ) noexcept : refcount_ptr( o._ptr ) {}
-        explicit refcount_ptr( rawptr_t v ) noexcept : _ptr( v ) { _get(); }
+        explicit refcount_ptr( rawptr_t v ) noexcept : _ptr( v ) { _get( v ); }
         refcount_ptr( std::nullptr_t ) : refcount_ptr() {}
 
-        template< typename D, bool from_atomic,
+        template< typename D, bool from_atomic, auto rg, auto rp,
                   typename = std::enable_if_t< std::is_convertible_v< D *, T * > > >
-        refcount_ptr( const rebind_t< D, from_atomic > &o ) noexcept
+        refcount_ptr( const rebind_t< D, from_atomic, rg, rp > &o ) noexcept
             : refcount_ptr( o._ptr )
         {}
 
@@ -128,7 +132,7 @@ namespace brq
         refcount_ptr &operator=( const self_t< o_atomic> &o ) noexcept
         {
             auto old = ptr( o.ptr() );
-            _get();
+            _get( ptr() );
             _put( old );
             return *this;
         }
@@ -161,23 +165,36 @@ namespace brq
             }
         }
 
-        void _get() const noexcept
+        void _get( rawptr_t p ) const noexcept
         {
-            auto p = ptr();
-            if ( p )
+            if ( !p )
+                return;
+
+            if constexpr ( std::is_same_v< decltype( ref_get ), unit_t > )
                 p->ref_get();
+            else
+                ref_get( p );
         }
 
         void _put( rawptr_t p ) const noexcept
         {
-            if ( p && !p->ref_put() )
+            bool rv;
+
+            if ( !p )
+                return;
+
+            if constexpr ( std::is_same_v< decltype( ref_put ), unit_t > )
+                rv = p->ref_put();
+            else
+                rv = ref_put( p );
+
+            if ( !rv )
                 static_allocator::destroy( p );
         }
 
         void reset( rawptr_t p = rawptr_t() ) noexcept
         {
-            if ( p )
-                p->ref_get();
+            _get( p );
             auto old = ptr( p );
             _put( old );
         }
@@ -199,7 +216,7 @@ namespace brq
 
                 if ( p.ptr() == self_ptr ) /* success, update this */
                 {
-                    n._get();
+                    n._get( ptr() );
                     p._put( p.ptr() );
                     _ptr.store( n.ptr() );
                     TRACE( "cmpxchg", n.ptr(), " success" );
@@ -207,8 +224,7 @@ namespace brq
                 }
                 else /* failed, update p */
                 {
-                    if ( self_ptr )
-                        self_ptr->ref_get();
+                    _get( self_ptr );
                     auto old = p.ptr( self_ptr );
                     p._put( old );
                     _ptr.store( self_ptr ); /* unlock */
