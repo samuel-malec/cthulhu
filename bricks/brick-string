@@ -488,13 +488,6 @@ namespace brq
         return {};
     }
 
-    inline parse_result from_string( std::string_view s, std::u32string &v )
-    {
-        std::wstring_convert< std::codecvt_utf8< char32_t >, char32_t > conv;
-        v = conv.from_bytes( &*s.begin(), &*s.end() );
-        return {};
-    }
-
     template< typename container >
     auto from_string( std::string_view s, container &c ) -> decltype( from_string( s, c.back() ) )
     {
@@ -581,6 +574,20 @@ namespace brq
         }
 
         return error;
+    }
+
+    inline parse_result from_string( std::string_view s, std::u32string &v )
+    {
+        v.clear();
+
+        while ( !s.empty() )
+        {
+            auto [ ch, next ] = brq::decode_utf8( s );
+            v += ch;
+            s = next;
+        }
+
+        return {};
     }
 
     struct c_str
