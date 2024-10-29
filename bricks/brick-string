@@ -590,6 +590,20 @@ namespace brq
         return {};
     }
 
+    inline std::string to_utf8( std::u32string_view us )
+    {
+        brq::string_builder b;
+        b << us;
+        return b.str();
+    }
+
+    inline std::u32string to_utf32( std::string_view s )
+    {
+        std::u32string res;
+        from_string( s, res );
+        return res;
+    }
+
     struct c_str
     {
         const char *_data;
