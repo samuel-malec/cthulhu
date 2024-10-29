@@ -24,7 +24,6 @@
 #include <iomanip>
 #include <vector>
 #include <charconv>
-#include <codecvt>
 
 namespace brq
 {
