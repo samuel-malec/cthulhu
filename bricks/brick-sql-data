@@ -26,7 +26,6 @@
 #include <vector>
 #include <set>
 #include <cxxabi.h>
-#include <codecvt>
 #include <sys/socket.h>
 #include <netdb.h> /* gethostbyname2 for sql::inet */
 

@@ -26,7 +26,6 @@
 #include <vector>
 #include <set>
 #include <cxxabi.h>
-#include <codecvt>
 #include <endian.h> /* beNNtoh / htobeNN */
 #include <sys/select.h>
 
@@ -258,8 +257,8 @@ namespace brq::sql
         void fetch_one( std::u32string &us )
         {
             const char *data = PQgetvalue( _result, _row, _col );
-            std::wstring_convert< std::codecvt_utf8< char32_t >, char32_t > conv;
-            us = conv.from_bytes( data, data + PQgetlength( _result, _row, _col ) );
+            std::string_view s( data, PQgetlength( _result, _row, _col ) );
+            from_string( s, us );
         }
 
         void fetch_one( std::string &s )
@@ -312,8 +311,7 @@ namespace brq::sql
         void bind_one( std::string_view s ) { bind_mem( s.data(), s.size() ); }
         void bind_one( std::u32string_view us )
         {
-            std::wstring_convert< std::codecvt_utf8< char32_t >, char32_t > conv;
-            auto str = conv.to_bytes( &*us.begin(), &*us.end() );
+            auto str = to_utf8( us );
             bind_mem( str.data(), str.size() );
         }
 
