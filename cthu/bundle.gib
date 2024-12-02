@@ -1,0 +1,19 @@
+set bins_cthu cthu
+
+set objs_cthu
+set deps_cthu
+
+set cxxflags_cthu -I$(srcdir)/cthu -I$(srcdir)/bricks
+
+for input $(sources:cthu/*.cpp)
+out $(input:*.cpp:$1.o)
+dep $(input)
+dep make build directories
+cmd gib.wrapcc $(cxx) $(cxxflags) $(cxxflags_cthu) -o $(out) -c $(srcdir)/$(input)
+add objs_cthu $(out)
+
+for b $(bins_cthu)
+out bin/$(b)
+dep $(objs_cthu)
+dep $(deps_cthu.$b).o
+cmd $(cxx) -o $(out) $(dep) $(ldflags)
