@@ -415,6 +415,25 @@ namespace brq
 
     };
 
+    struct hex_guard
+    {
+        bool was_hex, was_prefix;
+        string_builder &b;
+
+        hex_guard( string_builder &b, bool prefix = false )
+            : was_hex( b._d.hex ), was_prefix( b._d.hex_prefix ), b( b )
+        {
+            b._d.hex = true;
+            b._d.hex_prefix = prefix;
+        }
+
+        ~hex_guard()
+        {
+            b._d.hex = was_hex;
+            b._d.hex_prefix = was_prefix;
+        }
+    };
+
     template< typename type, typename = void >
     struct printable
     {
