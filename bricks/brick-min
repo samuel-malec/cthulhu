@@ -622,4 +622,27 @@ namespace brq
         else
             return tuple_drop< n - 1 >( make_shorter( indices ) );
     }
+
+    inline bool string_match( std::string_view pat, std::string_view str )
+    {
+        if ( ( pat.empty() && str.empty() ) || pat == "*" )
+            return true;
+        if ( pat.empty() || str.empty() )
+            return false;
+
+        if ( pat[ 0 ] == '*' )
+            return string_match( pat, str.substr( 1 ) ) ||
+                   string_match( pat.substr( 1 ), str );
+
+        if ( pat[ 0 ] == '\\' ) /* \x matches x, just like posix extended regexes */
+            pat.remove_prefix( 1 );
+
+        if ( pat.empty() || str.empty() || pat[ 0 ] != str[ 0 ] )
+            return false;
+
+        pat.remove_prefix( 1 );
+        str.remove_prefix( 1 );
+
+        return string_match( pat, str );
+    }
 }
