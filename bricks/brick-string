@@ -132,6 +132,20 @@ namespace brq
         return unquoted_ref{ ref };
     }
 
+    template< typename val_t >
+    struct as_hex
+    {
+        val_t val;
+
+        as_hex( val_t v ) : val( v ) {}
+
+        friend auto &operator<<( brq::string_builder &b, const as_hex &v )
+        {
+            hex_guard _hex( b, true );
+            return b << v.val;
+        }
+    };
+
     template< typename... args_t >
     struct printable< std::tuple< args_t... > >
     {
