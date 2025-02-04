@@ -119,9 +119,10 @@ namespace brq
         {
             char *buffer = nullptr;
             int32_t capacity:30, offset:30;
-            bool hex:1, oom:1;
+            bool hex:1, hex_prefix:1, oom:1;
 
-            _data() noexcept : capacity( 0 ), offset( 0 ), hex( false ), oom( false ) {}
+            _data() noexcept : capacity( 0 ), offset( 0 ),
+                               hex( false ), hex_prefix( false ), oom( false ) {}
 
             auto reset()
             {
@@ -342,17 +343,24 @@ namespace brq
         auto print_to_chars( const val_t &val, primary_t ) noexcept
             -> decltype( std::to_chars( _d.buffer, _d.buffer, val ), void( 0 ) )
         {
+            if ( val < 0 )
+                *this << "-";
+
             int cap = 16;
             std::to_chars_result result;
-            do {
+
+            do
+            {
                 if ( !_make_space( cap ) )
                     return;
                 if constexpr ( std::is_integral< val_t >::value )
-                    result = std::to_chars( pointer(), buffer_end(), val, _d.hex ? 16 : 10 );
+                    result = std::to_chars( pointer(), buffer_end(),
+                                            val < 0 ? -val : val, _d.hex ? 16 : 10 );
                 else
                     result = std::to_chars( pointer(), buffer_end(), val );
                 cap *= 2;
-            } while ( result.ec == std::errc::value_too_large );
+            }
+            while ( result.ec == std::errc::value_too_large );
 
             _d.offset = result.ptr - _d.buffer;
             _d.buffer[ _d.offset ] = 0;
@@ -373,6 +381,9 @@ namespace brq
                                  !std::is_same_v< val_t, char32_t >,
                                  string_builder & >
         {
+            if ( _d.hex && _d.hex_prefix )
+                *this << std::string_view( "0x" );
+
             print_to_chars( val, primary );
             return *this;
         }
