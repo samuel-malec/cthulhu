@@ -725,6 +725,16 @@ namespace brq::numeric
             return r;
         }
 
+        friend nat fact( nat n )
+        {
+            nat r = 1;
+
+            for ( int i = 2; i <= n; ++i )
+                r *= i;
+
+            return r;
+        }
+
         operator uint64_t() const { return digit( 0 ); }
 
         friend auto operator<=>( int_like auto const &a, int_like auto const &b )
