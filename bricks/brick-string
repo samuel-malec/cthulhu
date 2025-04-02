@@ -578,7 +578,7 @@ namespace brq
 
         while ( !s.empty() )
         {
-            auto [ ch, next ] = brq::decode_utf8( s );
+            auto [ ch, next ] = brq::decode_utf8( s, false );
             v += ch;
             s = next;
         }
