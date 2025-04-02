@@ -213,7 +213,15 @@ namespace brq::sql
     template< typename... cols >
     using endomorphism = function< typename cons_list_t< cols... >::car_t::type, cols... >;
 
-    template< typename col > struct count : function< int32_t, col >
+    template< typename col >
+    struct array_agg : function< std::vector< typename col::type >, col >
+    {
+        explicit array_agg( const col &c = col() )
+            : function< std::vector< typename col::type >, col >( c )
+        {}
+    };
+
+    template< typename col, bool distinct = false > struct count : function< int32_t, col >
     {
         explicit count( const col &c = col() ) : function< int32_t, col >( c ) {}
 
