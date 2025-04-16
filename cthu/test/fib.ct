@@ -1,0 +1,28 @@
+subr fib: in → out
+{
+    bv₃₂ cons_1      → a ; construct 1 on stack $a
+    bv₃₂ cons_1      → b ; construct 1 on stack $b
+    bv₃₂ cons_2      → x ; construct 2 on stack $x
+
+    bv₃₂ sub  in x → i
+
+    exec fork [
+    exec join [
+    bv₃₂ dup  i   → j x
+    bv₃₂ req  x
+
+    bv₃₂ move j   → i
+    bv₃₂ dup  b   → x y
+    bv₃₂ add  a x → b
+    bv₃₂ move y   → a
+    bv₃₂ dec  j   → i ; decrement
+    exec fork ]
+    exec join ]
+
+    bv₃₂ deny i ; require zero (destroying the value on top of the stack)
+                ; this prevents the loop ending before $i reached 0
+
+    bv₃₂ drop a
+    bv₃₂ drop i
+    bv₃₂ move b → out
+}
