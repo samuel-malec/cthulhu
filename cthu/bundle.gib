@@ -17,3 +17,10 @@ out bin/$(b)
 dep $(objs_cthu)
 dep $(deps_cthu.$b).o
 cmd $(cxx) -o $(out) $(dep) $(ldflags)
+
+for t $(sources:cthu/test/*.ct)
+out check $(t)
+dep $(t)
+dep bin/cthu
+add check $(out)
+cmd bin/cthu $(srcdir)/$(t)
