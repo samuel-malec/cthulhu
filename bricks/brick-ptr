@@ -170,7 +170,7 @@ namespace brq
             if ( !p )
                 return;
 
-            if constexpr ( std::is_same_v< decltype( ref_get ), unit_t > )
+            if constexpr ( std::is_same_v< std::remove_cv_t< decltype( ref_get ) >, unit_t > )
                 p->ref_get();
             else
                 ref_get( p );
@@ -183,7 +183,7 @@ namespace brq
             if ( !p )
                 return;
 
-            if constexpr ( std::is_same_v< decltype( ref_put ), unit_t > )
+            if constexpr ( std::is_same_v< std::remove_cv_t< decltype( ref_put ) >, unit_t > )
                 rv = p->ref_put();
             else
                 rv = ref_put( p );
