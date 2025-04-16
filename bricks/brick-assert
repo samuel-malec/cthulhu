@@ -208,8 +208,17 @@ namespace brq
             (*this) << ": ";
         }
 
-        const char *what() const noexcept { return buffer(); }
-        const char *describe() const noexcept { return buffer(); }
+        const char *what() const noexcept
+        {
+            if ( const_cast< assert_failed * >( this )->_make_space( 1 ) )
+                _d.buffer[ _d.offset ] = 0;
+            else
+                _d.buffer[ _d.offset - 1 ] = 0; /* ick */
+
+            return buffer();
+        }
+
+        const char *describe() const noexcept { return what(); }
     };
 
     [[noreturn]] inline void assert_signal( assert_failed &err )
