@@ -21,13 +21,27 @@ namespace cthu::reader
     struct token
     {
         enum cat_t { unknown, comment,
-                     kw_sub, kw_inv,
-                     id_stack, id_queue, id_sub, ident, arrow,
-                     brace_open, brace_close } cat;
+                     kw_subr, punct_eol, punct_colon,
+                     ident, arrow, bracket } cat;
 
         location loc;
         std::string_view data;
     };
+
+    auto &operator<<( auto &stream, token::cat_t cat )
+    {
+        switch ( cat )
+        {
+            case token::unknown:     return stream << "unknown";
+            case token::comment:     return stream << "comment";
+            case token::kw_subr:     return stream << "kw_subr";
+            case token::punct_eol:   return stream << "punct_eol";
+            case token::punct_colon: return stream << "punct_colon";
+            case token::ident:       return stream << "ident";
+            case token::arrow:       return stream << "arrow";
+            case token::bracket:     return stream << "bracket";
+        }
+    }
 
     struct token_sink
     {
@@ -62,9 +76,27 @@ namespace cthu::reader
             return ch;
         }
 
-        void shift( int n = 1 ) { ptr += n; }
+        void shift( int n = 1 )
+        {
+            auto all = data.substr( ptr );
+            auto [ ch, rem ] = brq::decode_utf8( all );
+            ptr += all.size() - rem.size();
+
+            if ( n > 1 )
+                [[clang::musttail]] return shift( n - 1 );
+        }
+
         bool empty() const { return ptr == data.size(); }
         void start( cat c ) { cnow = c; }
+
+        bool start( std::string_view s, cat c )
+        {
+            if ( !peek( s ) )
+                return false;
+            start( c );
+            shift( s.size() );
+            return true;
+        }
 
         void drop()
         {
