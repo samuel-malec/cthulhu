@@ -1,0 +1,125 @@
+; We first declare the builtin types. Those correspond to machine words of
+; fixed bit widths.
+
+type w₁₆
+type w₃₂
+type w₆₄
+type bool
+
+; Note: each signature gets a typechecking structure automatically
+
+signature simple[ T ]
+{
+    dup  ∷ T → T × T
+    drop ∷ T → ∅
+    move ∷ T → T
+}
+
+signature affine[ T ]
+{
+    drop ∷ T → ∅
+    move ∷ T → T
+}
+
+signature linear[ T ]
+{
+    move ∷ T → T
+}
+
+signature arithmetic[ T, B ]
+{
+    add ∷ T × T → T
+    sub ∷ T × T → T
+    mul ∷ T × T → T
+    div ∷ T × T → T
+    rem ∷ T × T → T
+
+    eq ∷ T × T → B
+    ne ∷ T × T → B
+    lt ∷ T × T → B
+    le ∷ T × T → B
+    gt ∷ T × T → B
+    ge ∷ T × T → B
+
+    ; shifts are type-uniform because that's what LLVM does, but is that really
+    ; what we want here?
+
+    ; they are also part of arithmetic, not bitwise, because what those really
+    ; mean is multiplication and division by powers of 2 and hence are,
+    ; semantically, better thought of as repeated ‹mul› or ‹div› rather than as
+    ; bit manipulation (even though it's implemented as the latter on hardware)
+
+    shl ∷ T × T → T
+    shr ∷ T × T → T
+}
+
+signature bitwise[ T ]
+{
+    and ∷ T × T → T
+    or  ∷ T × T → T
+    xor ∷ T × T → T
+    neg ∷ T → T
+}
+
+signature convert[ short, long ]
+{
+    cut ∷ long → short
+    ext ∷ short → long
+}
+
+structure w₃₂ : simple[ w₃₂ ]
+{
+    dup  = builtin_bv32dup
+    drop = builtin_bv32drop
+    move = builtin_bv32move
+}
+
+structure i₃₂ : arithmetic[ w₃₂, bool ]
+{
+    add = builtin_bv32add
+    sub = builtin_bv32sub
+    mul = builtin_bv32mul
+    div = builtin_bv32sdiv
+    rem = builtin_bv32srem
+
+    eq  = builtin_bv32eq
+    ne  = builtin_bv32ne
+    lt  = builtin_bv32slt
+    le  = builtin_bv32sle
+    ge  = builtin_bv32sge
+    gt  = builtin_bv32sgt
+
+    shl = builtin_bv32shl
+    shr = builtin_bv32ashr
+}
+
+structure u₃₂ : arithmetic[ w₃₂, bool ]
+{
+    add = builtin_bv32add
+    sub = builtin_bv32sub
+    mul = builtin_bv32mul
+    div = builtin_bv32udiv
+    rem = builtin_bv32urem
+
+    eq  = builtin_bv32eq
+    ne  = builtin_bv32ne
+    lt  = builtin_bv32ult
+    le  = builtin_bv32ule
+    ge  = builtin_bv32uge
+    gt  = builtin_bv32ugt
+
+    shl = builtin_bv32shl
+    shr = builtin_bv32lshr
+}
+
+structure u₁₆³² : convert[ w₁₆, w₃₂ ]
+{
+    cut = builtin_bv32trunc16
+    ext = builtin_bv16zext32
+}
+
+structure i₁₆³² : convert[ w₁₆, w₃₂ ]
+{
+    cut = builtin_bv32trunc16
+    ext = builtin_bv16sext32
+}
