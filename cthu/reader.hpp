@@ -1,7 +1,9 @@
 #pragma once
 
 #include "lexer.hpp"
-#include "state.hpp"
+#include "signature.hpp"
+#include "structure.hpp"
+#include "program.hpp"
 
 #include <map>
 #include <set>
@@ -9,10 +11,46 @@
 
 namespace cthu::reader
 {
+    struct atom
+    {
+        enum { type, signature, structure, subroutine } what;
+        uint32_t index = 0;
+    };
+
     struct symtab
     {
         atom get( std::string_view name );
         std::map< std::string, atom, std::less<> > map;
+
+        std::map< atom, type_t > type;
+        std::map< atom, signature_t > signature;
+        std::map< atom, structure_t > structure;
+        std::map< atom, subroutine_t > subroutines;
+
+        type_ptr get_type( atom );
+        signature_ptr get_signature( atom );
+        structure_ptr get_structure( atom );
+        subroutine_ptr get_subroutine( atom );
+
+        type_ptr get_type( std::string_view name )
+        {
+            return get_type( get( name ) );
+        }
+
+        signature_ptr get_signature( std::string_view name )
+        {
+            return get_signature( get( name ) );
+        }
+
+        structure_ptr get_structure( std::string_view name )
+        {
+            return get_structure( get( name ) );
+        }
+
+        subroutine_ptr get_subroutine( std::string_view name )
+        {
+            return get_subroutine( get( name ) );
+        }
     };
 
     struct insn_t

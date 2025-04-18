@@ -7,12 +7,6 @@ namespace cthu
 {
     using word = uint32_t;
 
-    struct atom
-    {
-        enum { stack, opname } type;
-        uint16_t index = 0;
-    };
-
     struct stack : brq::refcount_base<>
     {
         using ptr = brq::refcount_ptr< stack >;
