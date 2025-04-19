@@ -9,25 +9,25 @@ type bool
 ; Note: each signature gets a typechecking structure automatically
 
 signature simple[ T ]
-{
+(
     dup  ∷ T → T × T
     drop ∷ T → ∅
     move ∷ T → T
-}
+)
 
 signature affine[ T ]
-{
+(
     drop ∷ T → ∅
     move ∷ T → T
-}
+)
 
 signature linear[ T ]
-{
+(
     move ∷ T → T
-}
+)
 
 signature arithmetic[ T, B ]
-{
+(
     add ∷ T × T → T
     sub ∷ T × T → T
     mul ∷ T × T → T
@@ -51,15 +51,15 @@ signature arithmetic[ T, B ]
 
     shl ∷ T × T → T
     shr ∷ T × T → T
-}
+)
 
 signature bitwise[ T ]
-{
+(
     and ∷ T × T → T
     or  ∷ T × T → T
     xor ∷ T × T → T
     neg ∷ T → T
-}
+)
 
 signature convert[ short, long ]
 {
@@ -75,7 +75,7 @@ structure w₃₂ : simple[ w₃₂ ]
 }
 
 structure i₃₂ : arithmetic[ w₃₂, bool ]
-{
+(
     add = builtin_bv32add
     sub = builtin_bv32sub
     mul = builtin_bv32mul
@@ -91,10 +91,10 @@ structure i₃₂ : arithmetic[ w₃₂, bool ]
 
     shl = builtin_bv32shl
     shr = builtin_bv32ashr
-}
+)
 
 structure u₃₂ : arithmetic[ w₃₂, bool ]
-{
+(
     add = builtin_bv32add
     sub = builtin_bv32sub
     mul = builtin_bv32mul
@@ -110,16 +110,16 @@ structure u₃₂ : arithmetic[ w₃₂, bool ]
 
     shl = builtin_bv32shl
     shr = builtin_bv32lshr
-}
+)
 
 structure u₁₆³² : convert[ w₁₆, w₃₂ ]
-{
+(
     cut = builtin_bv32trunc16
     ext = builtin_bv16zext32
-}
+)
 
 structure i₁₆³² : convert[ w₁₆, w₃₂ ]
-{
+(
     cut = builtin_bv32trunc16
     ext = builtin_bv16sext32
-}
+)
