@@ -1,6 +1,7 @@
 #pragma once
 
 #include "stack.hpp"
+#include "dict.hpp"
 
 #include <vector>
 #include <map>
@@ -38,21 +39,6 @@
 
 namespace cthu
 {
-    using word = uint32_t;
-
-    struct dict : brq::refcount_base<>, std::map< uint32_t, uint32_t >
-    {
-        using ptr = brq::refcount_ptr< dict >;
-        using std::map< uint32_t, uint32_t >::map;
-
-        ptr checkpoint()
-        {
-            return ptr( new dict( *this ) );
-        }
-    };
-
-    using dict_ptr  = brq::refcount_ptr< dict >;
-
     struct state
     {
         std::vector< stack_ptr > stacks;
