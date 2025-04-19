@@ -1,28 +1,29 @@
 subr fact: in → out
-{
-    bv₃₂ mov  in → y
+(
+    w₃₂  move in → y
 
-    exec fork [
-    bv₃₂ cons_1     → one ; construct 1
-    bv₃₂ cons_1     → one ; and one more
-    bv₃₂ dup  y     → x z
-    bv₃₂ neq  one x → proceed
+    fork [
+      i₃₂  cons_1     → one ; construct 1
+      i₃₂  cons_1     → one ; and one more
+      w₃₂  dup  y     → x z
 
-    bv₃₂ req  proceed
-    bv₃₂ dup  z     → x y
-    bv₃₂ sub  y one → x
-    call fact x     → z
-    bv₃₂ mul  x z   → y
-    exec join ]
+      i₃₂  eq?  one x → done
+      bail if   done
 
-    bv₃₂ mov  y  → out
-}
+      w₃₂  dup  z     → x y
+      i₃₂  sub  y one → x
+           fact x     → z
+      i₃₂  mul  x z   → y
+    join ]
+
+    w₃₂  move y  → out
+)
 
 subr check
-{
-    bv₃₂ cons_3   → a
-    call fact a   → b
-    bv₃₂ cons_6   → a
-    bv₃₂ eq   a b → eq
-    bv₃₂ asrt eq
-}
+(
+    i₃₂  cons_3   → a
+         fact a   → b
+    i₃₂  cons_6   → a
+    i₃₂  ne   a b → bad
+    burn if bad
+)
