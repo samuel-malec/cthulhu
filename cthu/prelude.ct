@@ -26,6 +26,42 @@ signature linear[ T ]
     move ∷ T → T
 )
 
+signature control[ B ]
+(
+    if     ∷ B → ∅
+    unless ∷ B → ∅
+)
+
+signature fork[]
+(
+    [ ∷ ∅ → ∅
+    } ∷ ∅ → ∅
+)
+
+signature join[]
+(
+    ] ∷ ∅ → ∅
+    { ∷ ∅ → ∅
+)
+
+structure fork : fork[]
+(
+    [ = builtin_exec_left_fork
+    } = builtin_exec_right_fork
+)
+
+structure bail : control[ bool ]
+(
+    if     = builtin_bail_if_true
+    unless = builtin_bail_if_false
+)
+
+structure burn : control[ bool ]
+(
+    if     = builtin_assert_false
+    unless = builtin_assert_true
+)
+
 signature arithmetic[ T, B ]
 (
     add ∷ T × T → T
