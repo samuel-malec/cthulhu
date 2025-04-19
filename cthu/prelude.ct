@@ -26,6 +26,13 @@ signature linear[ T ]
     move ∷ T → T
 )
 
+structure w₃₂ : simple[ w₃₂ ]
+(
+    dup  = builtin_bv32dup
+    drop = builtin_bv32drop
+    move = builtin_bv32move
+)
+
 signature control[ B ]
 (
     if     ∷ B → ∅
@@ -114,19 +121,6 @@ signature bitwise[ T ]
     neg ∷ T → T
 )
 
-signature convert[ short, long ]
-{
-    cut ∷ long → short
-    ext ∷ short → long
-}
-
-structure w₃₂ : simple[ w₃₂ ]
-{
-    dup  = builtin_bv32dup
-    drop = builtin_bv32drop
-    move = builtin_bv32move
-}
-
 structure i₃₂ : arithmetic[ w₃₂, bool ]
 (
     add = builtin_bv32add
@@ -163,6 +157,12 @@ structure u₃₂ : arithmetic[ w₃₂, bool ]
 
     shl = builtin_bv32shl
     shr = builtin_bv32lshr
+)
+
+signature convert[ short, long ]
+(
+    cut ∷ long → short
+    ext ∷ short → long
 )
 
 structure u₁₆³² : convert[ w₁₆, w₃₂ ]
