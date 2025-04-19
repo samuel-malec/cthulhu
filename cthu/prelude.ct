@@ -80,18 +80,19 @@ structure burn : control[ bool ]
 
 signature arithmetic[ T, B ]
 (
-    add ∷ T × T → T
-    sub ∷ T × T → T
-    mul ∷ T × T → T
-    div ∷ T × T → T
-    rem ∷ T × T → T
+    add  ∷ T × T → T
+    sub  ∷ T × T → T
+    mul  ∷ T × T → T
+    div  ∷ T × T → T
+    rem  ∷ T × T → T
 
-    eq ∷ T × T → B
-    ne ∷ T × T → B
-    lt ∷ T × T → B
-    le ∷ T × T → B
-    gt ∷ T × T → B
-    ge ∷ T × T → B
+    eq?  ∷ T × T → B
+    ne?  ∷ T × T → B
+    lt?  ∷ T × T → B
+    le?  ∷ T × T → B
+    gt?  ∷ T × T → B
+    ge?  ∷ T × T → B
+    nil? ∷ T     → B
 
     ; shifts are type-uniform because that's what LLVM does, but is that really
     ; what we want here?
@@ -134,12 +135,12 @@ structure i₃₂ : arithmetic[ w₃₂, bool ]
     div = builtin_bv32sdiv
     rem = builtin_bv32srem
 
-    eq  = builtin_bv32eq
-    ne  = builtin_bv32ne
-    lt  = builtin_bv32slt
-    le  = builtin_bv32sle
-    ge  = builtin_bv32sge
-    gt  = builtin_bv32sgt
+    eq? = builtin_bv32eq
+    ne? = builtin_bv32ne
+    lt? = builtin_bv32slt
+    le? = builtin_bv32sle
+    ge? = builtin_bv32sge
+    gt? = builtin_bv32sgt
 
     shl = builtin_bv32shl
     shr = builtin_bv32ashr
@@ -153,12 +154,12 @@ structure u₃₂ : arithmetic[ w₃₂, bool ]
     div = builtin_bv32udiv
     rem = builtin_bv32urem
 
-    eq  = builtin_bv32eq
-    ne  = builtin_bv32ne
-    lt  = builtin_bv32ult
-    le  = builtin_bv32ule
-    ge  = builtin_bv32uge
-    gt  = builtin_bv32ugt
+    eq? = builtin_bv32eq
+    ne? = builtin_bv32ne
+    lt? = builtin_bv32ult
+    le? = builtin_bv32ule
+    ge? = builtin_bv32uge
+    gt? = builtin_bv32ugt
 
     shl = builtin_bv32shl
     shr = builtin_bv32lshr
