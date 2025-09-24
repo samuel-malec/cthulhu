@@ -73,24 +73,6 @@ signature control[ B ]
     unless ∷ B → ∅
 )
 
-signature fork[]
-(
-    [ ∷ ∅ → ∅
-    } ∷ ∅ → ∅
-)
-
-signature join[]
-(
-    ] ∷ ∅ → ∅
-    { ∷ ∅ → ∅
-)
-
-structure fork : fork[]
-(
-    [ = builtin_exec_left_fork
-    } = builtin_exec_right_fork
-)
-
 signature logical[ B ]
 (
     not ∷ B     → B
@@ -105,18 +87,6 @@ structure bool : logical[ bool ]
     and = builtin_bool_and
     or  = builtin_bool_or
     xor = builtin_bool_xor
-)
-
-structure bail : control[ bool ]
-(
-    if     = builtin_bail_if_true
-    unless = builtin_bail_if_false
-)
-
-structure burn : control[ bool ]
-(
-    if     = builtin_assert_false
-    unless = builtin_assert_true
 )
 
 signature arithmetic[ T, B ]
