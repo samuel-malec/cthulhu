@@ -6,16 +6,26 @@
  *
  *     a. «structured opcodes» under 0x100'0000 give a structure id and an
  *        operation id within that structure (16 + 8 bits),
- *     b. «subroutine opcodes» above 0x100'0000 but below 0xfff'0000 (each
+ *     b. «subroutine opcodes» above 0x100'0000 but below 0xeff'0000 (each
  *        corresponds to a single user-defined subroutine), and finally
- *     c. «physical opcodes» above 0xfff'0000 directly encode low-level machine
- *        operations.
+ *     c. «physical opcodes» above 0xeff'0000 but below 0xf00'0000 directly
+ *        encode low-level machine operations.
  *
- *  2. Operands, of which there can be at most 4, each encoded in 9 bits,
- *     giving the id of the stack to be used for this operand. The meaning and
- *     direction of individual operands is opcode-specific. Unused operands use
- *     value 511. Stacks are 0-indexed. All valid operands must be distinct
- *     (i.e. any given stack index must appear at most once).
+ *  2. Each operand is encoded in 9 bits, allowing for 4 'inline' operands to
+ *     be part of the opcode. Operands are given as the id of the stack to be
+ *     used for this operand. The meaning and direction of individual operands
+ *     is opcode-specific. Unused operands use value 511. Stacks are 0-indexed.
+ *     All valid operands must be distinct (i.e. any given stack index must
+ *     appear at most once).
+ *     
+ *     If further operands are needed, an extension opcode can follow, encoded
+ *     as 0xf00'0000 + 2 operands, followed by the usual 4 operands, totalling
+ *     6 operands per extension (i.e. once-extended opcode can carry 10
+ *     operands, and twice-extended 16).
+ *
+ * Operand extensions unfortunately mean that the encoding is not fixed-width,
+ * but at least it uses fixed-size chunks and the meaning of each chunk is
+ * uniquely determined in isolation.
  *
  * Input programs can only contain structured and subroutine opcodes. As the
  * final step before execution, they are rewritten to only contain subroutine

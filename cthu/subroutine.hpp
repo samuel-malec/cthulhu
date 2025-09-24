@@ -10,13 +10,12 @@
  * The only actual difference is that the program obtained through the latter
  * process may fail to be finite since subroutine recursion is permitted.
  *
- * On the implementation level, parameters are always mapped to stacks 0–3 (and
- * there can be at most 4 parameters). Subroutines are not permitted to alter
- * any other stacks (in the sense that after the subroutine ends, all
- * non-parameter stacks must be in the exact same state as they were just
- * before it started). However, since local (temporary) stacks must be empty by
- * the time the subroutine ends, the machine is free to share all non-parameter
- * stacks arbitrarily between subroutine executions.
+ * Subroutines are not permitted to alter any non-parameter stacks (in the
+ * sense that after the subroutine ends, all non-parameter stacks must be in
+ * the exact same state as they were just before it started). However, since
+ * local (temporary) stacks must be empty by the time the subroutine ends, the
+ * machine is free to share all non-parameter stacks arbitrarily between
+ * subroutine executions.
  *
  * This means that, to inline or invoke a subroutine, for each parameter, the
  * formal/actual indices can be simply swapped. Consider this situation (the
