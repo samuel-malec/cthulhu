@@ -1,36 +1,70 @@
-; We first declare the builtin types. Those correspond to machine words of
-; fixed bit widths.
+; We first declare the builtin types. The ‹wₙ› types correspond to machine
+; words of fixed bit widths.
 
 type w₁₆
 type w₃₂
 type w₆₄
+
+; The (again builtin) type ‹bool› represents truth values. It is a separate
+; type from the word types above to improve type safety a bit.
+
 type bool
 
-; Note: each signature gets a typechecking structure automatically
+; The ‹stck› type represents an explicit stack, and is somewhat special because
+; it can ‘consume’ values (when they are pushed onto the stack) and seemingly
+; lose their type in the process, since this type is not reflected in the type
+; of the stack itself. Likewise, ‹pop› ‘creates’ a value of a seemingly
+; arbitrary type out of nothing. Both these problems are forestalled by stacks
+; being type-transparent. What that means is that the type checker will keep
+; track of the types of values on explicit stacks the same way it does for the
+; implicit (named, global) stacks.
 
-signature simple[ T ]
+type stck
+
+; The following signatures provide basic operations on values, such as moving
+; them between stacks (both implicit and explicit), destroying them and (for
+; simple types) duplicating them. Each type should come with, at least, an
+; implementation (structure) of the ‹linear› signature, though most types will
+; instead implement the much more permissive ‹simple› signature.
+
+signature simple[ T, S ]
 (
     dup  ∷ T → T × T
     drop ∷ T → ∅
     move ∷ T → T
+
+    push ∷ S × T → S
+    pop  ∷ S → T × S
 )
 
-signature affine[ T ]
+signature affine[ T, S ]
 (
     drop ∷ T → ∅
     move ∷ T → T
+
+    push ∷ S × T → S
+    pop  ∷ S → T × S
 )
 
-signature linear[ T ]
+signature linear[ T, S ]
 (
     move ∷ T → T
+
+    push ∷ S × T → S
+    pop  ∷ S → T × S
 )
 
-structure w₃₂ : simple[ w₃₂ ]
+; The ‹w₃₂› structure provides an implementation of ‹simple› for the built-in
+; 32-bit word type.
+
+structure w₃₂ : simple[ w₃₂, stck ]
 (
     dup  = builtin_bv32dup
     drop = builtin_bv32drop
     move = builtin_bv32move
+
+    push = builtin_bv32push
+    pop  = builtin_bv32pop
 )
 
 signature control[ B ]
