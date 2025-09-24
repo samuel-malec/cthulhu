@@ -1,3 +1,4 @@
+#pragma once
 #include "opcode.hpp"
 
 /* A subroutine is a parametrized sequence of instructions where the parameters
@@ -40,11 +41,10 @@
 
 namespace cthu
 {
-    struct structure_t
+    struct subroutine_t
     {
-        signature_ptr sig;
-        std::map< opcode, opcode > map;
+        std::vector< insn > body;
     };
 
-    using structure_ptr = structure_t *;
+    using subroutine_ptr = subroutine_t *;
 }
