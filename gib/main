@@ -1,0 +1,25 @@
+set cxx      /usr/bin/c++
+set cc       /usr/bin/cc
+set cflags   -std=c99 -g
+set cxxflags -std=c++20 -fdiagnostics-color -g
+set ldflags
+
+set check
+
+sub? gib/sys.$(uname)
+sub? gib/cfg.local
+sub gib/bundle/boot.gib
+
+out gib.manifest
+cmd gib.findsrc $(srcdir) $(out)
+
+src sources dirs gib.manifest
+
+out make build directories
+dep gib.manifest
+cmd gib.nochange /bin/mkdir -p $(dirs) bin
+
+sub  cthu/bundle.gib
+sub? gib/sub.local
+
+set all bin/$(bins_cthu)

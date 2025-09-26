@@ -1,0 +1,29 @@
+subr fib: in → out
+(
+    i₃₂  cons_1      → a ; construct 1 on stack $a
+    i₃₂  cons_1      → b ; construct 1 on stack $b
+    i₃₂  cons_2      → x ; construct 2 on stack $x
+
+    i₃₂  sub  in x → i
+
+    fork [
+      join {
+        w₃₂  dup  i   → j x
+        i₃₂  nil? x   → done
+        bail if   done
+
+        w₃₂  move j   → i
+        w₃₂  dup  b   → x y
+        i₃₂  add  a x → b
+        w₃₂  move y   → a
+        i₃₂  dec  j   → i ; decrement
+      fork }
+    join ]
+
+    i₃₂  nil? i → done
+    bail unless done
+
+    w₃₂  drop a
+    w₃₂  drop i
+    w₃₂  move b → out
+)
